@@ -2,10 +2,16 @@
   languages.rust = {
     enable = true;
     channel = "nightly";
-    lsp.enable = true;
-    # on NixOS, uncomment the following line
-    # cranelift.enable = true;
-    # wild.enable = true;
+    components = [
+      "rustc"
+      "cargo"
+      "clippy"
+      "rustfmt"
+      "rust-analyzer"
+      "rust-src"
+    ];
+    cranelift.enable = pkgs.stdenv.hostPlatform.isLinux;
+    mold.enable = pkgs.stdenv.hostPlatform.isLinux;
   };
 
   git-hooks.hooks = {
@@ -18,13 +24,28 @@
   };
 
   packages = [
+    pkgs.cargo-nextest
     pkgs.cargo-pretty
     pkgs.crate2nix
+    pkgs.sccache
   ];
+
+  files = let
+    mcpServers.devenv = {
+      command = "devenv";
+      args = ["mcp"];
+    };
+  in {
+    ".mcp.json".json = {inherit mcpServers;};
+    ".agents/plugins/devenv/plugin.json".json.name = "devenv";
+    ".agents/plugins/devenv/mcp_config.json".json = {inherit mcpServers;};
+  };
 
   enterTest = ''
     rustc --version
     cargo --version
+    cargo nextest --version
+    sccache --version
     which cargo-pretty
     crate2nix --version
     alejandra --version

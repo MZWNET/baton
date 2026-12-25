@@ -2,9 +2,8 @@
 .devenv*
 devenv.local.nix
 devenv.local.yaml
-
-# direnv
-.direnv
+.mcp.json
+.agents/plugins/devenv
 
 # Nix
 /result
